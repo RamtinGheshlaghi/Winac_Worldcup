@@ -624,5 +624,38 @@
     }
     function closeBanner(){ document.getElementById('banner').classList.remove('show'); }
   </script>
+  {% if user.is_authenticated %}
+<script>
+    // تنظیم زمان غیرفعال بودن (به دقیقه)
+    const INACTIVITY_LIMIT_MINUTES = 5; 
+    
+    let idleTimeout;
+
+    // تابع خروج از حساب کاربری
+    function logoutUser() {
+        // هدایت کاربر به مسیر خروج جنگو
+        window.location.href = "{% url 'logout' %}"; 
+    }
+
+    // بازنشانی (Reset) تایمر در صورت فعالیت کاربر
+    function resetTimer() {
+        clearTimeout(idleTimeout);
+        // تبدیل دقیقه به میلی‌ثانیه
+        idleTimeout = setTimeout(logoutUser, INACTIVITY_LIMIT_MINUTES * 60 * 1000); 
+    }
+
+    // رویدادهایی که نشان‌دهنده فعالیت کاربر هستند
+    const activityEvents = ['mousemove', 'keypress', 'mousedown', 'touchstart', 'scroll'];
+
+    // گوش دادن به رویدادها برای ریست کردن تایمر
+    activityEvents.forEach(event => {
+        document.addEventListener(event, resetTimer, true);
+    });
+
+    // شروع اولین تایمر به محض لود شدن صفحه
+    resetTimer();
+</script>
+{% endif %}
+
 </body>
 </html>

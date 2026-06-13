@@ -132,3 +132,13 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
+
+
+# مدت زمان معتبر بودن کوکی نشست به ثانیه (مثلاً ۳۰۰ ثانیه معادل ۵ دقیقه)
+SESSION_COOKIE_AGE = 300  
+
+# با هر بار درخواست کاربر، زمان انقضای نشست تمدید شود (بسیار مهم)
+SESSION_SAVE_EVERY_REQUEST = True  
+
+# با بستن مرورگر توسط کاربر، نشست او کاملاً منقضی شود
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True  
