@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ثبت‌نام همکاران ویناک</title>
+  <style>
+    body {
+      margin: 0; padding: 0;
+      background: radial-gradient(circle at center, #0f2027, #203a43, #2c5364);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+    .auth-card {
+      background: rgba(17, 30, 46, 0.95);
+      border: 1px solid #1e3a5f;
+      border-radius: 15px;
+      padding: 35px 30px;
+      width: 90%;
+      max-width: 400px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(42, 143, 255, 0.15);
+      text-align: center;
+    }
+    h2 {
+      color: #2a8fff;
+      margin: 0 0 10px 0;
+      font-size: 1.6rem;
+      font-weight: bold;
+    }
+    p {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.9rem;
+      margin: 0 0 25px 0;
+    }
+    .input-group {
+      margin-bottom: 15px;
+      text-align: right;
+    }
+    input {
+      width: 100%;
+      background: #0b1320;
+      border: 1px solid #1e3a5f;
+      border-radius: 8px;
+      padding: 12px;
+      color: #fff;
+      text-align: center;
+      outline: none;
+      font-family: inherit;
+      box-sizing: border-box;
+      font-size: 1rem;
+      transition: all 0.3s;
+    }
+    input:focus {
+      border-color: #2a8fff;
+      box-shadow: 0 0 10px rgba(42, 143, 255, 0.3);
+    }
+    .btn {
+      width: 100%;
+      background: linear-gradient(90deg, #2a8fff, #5fa8ff);
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 1rem;
+      font-family: inherit;
+      box-shadow: 0 4px 15px rgba(42, 143, 255, 0.3);
+      transition: all 0.3s;
+    }
+    .btn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+    .error-msg {
+      color: #ff4a4a;
+      font-size: 0.85rem;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+    .footer-link {
+      margin-top: 20px;
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.5);
+    }
+    .footer-link a {
+      color: #2a8fff;
+      text-decoration: none;
+      font-weight: bold;
+      margin-right: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="auth-card">
+    <h2>ثبت‌نام همکار جدید</h2>
+    <p>جهت عضویت در مسابقه پیش‌بینی، اطلاعات خود را وارد کنید.</p>
+
+    {% if error %}
+      <div class="error-msg">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST">
+      {% csrf_token %}
+      <div class="input-group">
+        <input type="text" name="username" required placeholder="کد پرسنلی (نام کاربری)">
+      </div>
+      <div class="input-group">
+        <input type="text" name="first_name" required placeholder="نام">
+      </div>
+      <div class="input-group">
+        <input type="text" name="last_name" required placeholder="نام خانوادگی">
+      </div>
+      <div class="input-group">
+        <input type="password" name="password" required placeholder="رمز عبور">
+      </div>
+      <button type="submit" class="btn">ثبت‌نام و ورود</button>
+    </form>
+
+    <div class="footer-link">
+      <span>قبلاً ثبت‌نام کرده‌اید؟</span>
+      <a href="{% url 'login' %}">ورود همکاران</a>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,628 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لیگ پیش‌بینی جام جهانی ویناک</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Vazirmatn',sans-serif; }
+  html { scroll-behavior:smooth; }
+  body { background:#0a1015; color:#fff; }
+
+  /* ===== هیرو: سیستم Ambient Glow برای پر کردن کل صفحه ===== */
+  #hero {
+    position: relative;
+    width: 100%;
+    height: 90vh;
+    background: #0a1015;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .hero-ambient-bg {
+    position: absolute;
+    inset: -30px;
+    background: url("{% static 'hero.jpg' %}") center/cover no-repeat;
+    filter: blur(40px) brightness(0.35) saturate(1.3);
+    z-index: 1;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 1100px;
+    padding: 0 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .hero-content .hero-img {
+    max-width: 100%;
+    max-height: 68vh;
+    object-fit: contain;
+    border-radius: 20px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+    filter: contrast(1.05) saturate(1.05) brightness(1.02);
+  }
+  #hero .overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 50%, rgba(10, 16, 21, 0.85) 85%, #0a1015 100%);
+    pointer-events: none;
+    z-index: 3;
+  }
+  .hero-bottom {
+    position: absolute; 
+    bottom: 20px; 
+    left: 0; 
+    right: 0; 
+    z-index: 4;
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    gap: 12px;
+  }
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 20px;
+    border: 1.5px solid rgba(127, 196, 255, 0.6); 
+    border-radius: 30px;
+    color: #7fc4ff; 
+    font-size: clamp(.8rem, 2.5vw, .95rem); 
+    font-weight: 700;
+    background: rgba(0, 20, 40, 0.7); 
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    white-space: nowrap;
+  }
+  .scroll-hint { text-align:center; opacity:.9; cursor:pointer; animation:bounce 2s ease infinite; }
+  .scroll-hint .mouse { width:24px; height:38px; border:2px solid rgba(255,255,255,.8); border-radius:14px; margin:0 auto 6px; position:relative; }
+  .scroll-hint .mouse::before { content:''; position:absolute; top:7px; left:50%; transform:translateX(-50%); width:4px; height:7px; background:#fff; border-radius:2px; animation:wheel 1.5s infinite; }
+  @keyframes wheel { 0%{opacity:1; top:7px;} 100%{opacity:0; top:20px;} }
+  @keyframes bounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(8px);} }
+  .scroll-hint span { font-size:clamp(.7rem,2.5vw,.82rem); font-weight: 700; line-height: 1.5; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
+
+  /* ===== نوار پروفایل کاربر در بالای صفحه ===== */
+  .user-profile-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 12px 20px;
+    border-radius: 12px;
+    margin: 20px auto;
+    max-width: 1080px;
+    backdrop-filter: blur(8px);
+    direction: rtl;
+  }
+  .user-welcome {
+    color: #ffffff;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .username-tag {
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 0.8rem;
+  }
+  .logout-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(220, 53, 69, 0.15);
+    color: #ff4d5e;
+    border: 1px solid rgba(220, 53, 69, 0.3);
+    padding: 6px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: bold;
+    transition: all 0.3s ease;
+  }
+  .logout-btn:hover {
+    background: rgba(220, 53, 69, 0.3);
+    color: #ffffff;
+    border-color: #ff4d5e;
+    box-shadow: 0 0 12px rgba(220, 53, 69, 0.2);
+  }
+
+  /* ===== بنر بازی انتخاب‌شده ===== */
+  #banner { max-width:1080px; margin:20px auto 0; border-radius:24px; overflow:hidden; position:relative; height:0; opacity:0; transition:all .5s; box-shadow:0 16px 50px rgba(0,0,0,.5); }
+  #banner.show { height:180px; opacity:1; }
+  #banner .inner { display:flex; align-items:center; justify-content:space-around; height:100%; padding:0 30px; }
+  #banner .b-team { display:flex; flex-direction:column; align-items:center; gap:10px; }
+  #banner .b-team img { width:70px; border-radius:8px; box-shadow:0 4px 16px rgba(0,0,0,.5); }
+  #banner .b-team span { font-weight:800; font-size:1.2rem; }
+  #banner .b-vs { font-size:2.2rem; font-weight:900; opacity:.85; }
+  #banner .b-info { position:absolute; bottom:12px; width:100%; text-align:center; font-size:.85rem; opacity:.9; }
+  #banner .b-close { position:absolute; top:12px; left:16px; background:rgba(0,0,0,.3); border:none; color:#fff; width:32px; height:32px; border-radius:50%; cursor:pointer; }
+
+  /* ===== بخش بازی‌ها ===== */
+  .section { background:linear-gradient(135deg,#0f2027,#203a43,#2c5364); padding:30px 0 10px; position:relative; z-index:5; }
+  .welcome { text-align:center; padding:0 20px 10px; }
+  .welcome h2 { font-size:clamp(1.3rem,5vw,2rem); font-weight:900; }
+  .welcome p { opacity:.8; margin-top:8px; font-size:clamp(.85rem,3vw,1rem); }
+  
+  /* تب‌ها */
+  .nav { display:flex; justify-content:center; gap:8px; margin:20px 0; flex-wrap:wrap; padding:0 12px; }
+  .nav button { background:rgba(255,255,255,.08); color:#fff; border:1px solid rgba(255,255,255,.15); padding:9px 18px; border-radius:30px; cursor:pointer; font-weight:700; font-family:inherit; font-size:.9rem; transition:.2s; }
+  .nav button.active { background:linear-gradient(90deg,#2a8fff,#7fc4ff); color:#06223f; }
+
+  main { max-width:1080px; margin:0 auto; padding:0 16px 50px; }
+  .layout { display:grid; grid-template-columns:1fr 320px; gap:24px; }
+  .grid { display:flex; flex-direction:column; gap:16px; }
+  .card { background:rgba(255,255,255,.08); backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,.16); border-radius:20px; padding:20px; transition:transform .25s, box-shadow .25s; cursor:pointer; }
+  .card:hover { transform:translateY(-5px); box-shadow:0 14px 40px rgba(0,0,0,.35); }
+  .teams { display:flex; justify-content:space-between; align-items:center; }
+  .team { display:flex; flex-direction:column; align-items:center; gap:8px; flex:1; }
+  .team img { width:50px; border-radius:6px; box-shadow:0 3px 10px rgba(0,0,0,.4); }
+  .team .name { font-weight:800; font-size:1rem; }
+  .vs { font-size:.85rem; opacity:.6; font-weight:700; padding:0 6px; }
+  .meta { display:flex; justify-content:center; gap:16px; margin:14px 0; opacity:.8; font-size:.8rem; flex-wrap:wrap; }
+  .scores { display:flex; justify-content:center; align-items:center; gap:12px; margin:14px 0; }
+  .scores input { width:56px; height:56px; text-align:center; font-size:1.5rem; font-weight:800; border-radius:14px; border:2px solid transparent; background:rgba(255,255,255,.92); color:#06223f; }
+  .scores input:focus { outline:none; border-color:#2a8fff; }
+  .dash { font-size:1.3rem; opacity:.6; }
+  .btn { width:100%; padding:12px; border:none; border-radius:14px; background:linear-gradient(90deg,#2a8fff,#7fc4ff); color:#06223f; font-weight:800; font-size:1rem; cursor:pointer; font-family:inherit; transition:transform .15s; }
+  .btn:hover { transform:scale(1.02); }
+  .badge { text-align:center; padding:12px; border-radius:14px; font-weight:700; }
+  .badge.locked { background:rgba(255,80,80,.15); color:#ff9b9b; }
+  .badge.finished { background:rgba(80,200,120,.15); color:#8ff0a4; }
+  .badge.saved { background:rgba(80,160,255,.15); color:#9ec6ff; margin-top:10px; font-size:.85rem; }
+  
+  aside { background:rgba(255,255,255,.08); backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,.16); border-radius:20px; padding:20px; height:fit-content; }
+  aside h2 { text-align:center; margin-bottom:16px; }
+  .rank { display:flex; justify-content:space-between; align-items:center; padding:12px 8px; border-radius:12px; }
+  .rank:first-child { background:linear-gradient(90deg,rgba(127,196,255,.25),transparent); }
+  .rank .who { display:flex; align-items:center; gap:10px; font-weight:700; }
+  .rank .pts { font-weight:800; color:#7fc4ff; }
+
+  /* ===== استایل‌های اختصاصی جدول امتیازات و پیش‌بینی‌ها در تب‌ها ===== */
+  .leaderboard-card, .predictions-history-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 25px;
+    margin-top: 20px;
+    backdrop-filter: blur(10px);
+  }
+  .card-header h3 {
+    margin: 0; color: #2a8fff; font-size: 1.3rem; font-weight: 800;
+  }
+  .card-header .subtitle {
+    font-size: 0.85rem; color: rgba(255, 255, 255, 0.5); display: block; margin-top: 4px; margin-bottom: 20px;
+  }
+  .leaderboard-table {
+    width: 100%; border-collapse: collapse; text-align: center;
+  }
+  .leaderboard-table th {
+    padding: 14px; color: rgba(255,255,255,0.6); font-size: 0.9rem; border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .leaderboard-table td {
+    padding: 14px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.95rem;
+  }
+  .rank-badge {
+    font-weight: bold; font-size: 1.2rem;
+  }
+  .points-badge {
+    background: rgba(42, 143, 255, 0.15); color: #2a8fff; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold;
+  }
+  .rank-1 { background: rgba(255, 215, 0, 0.03); }
+  .rank-2 { background: rgba(192, 192, 192, 0.02); }
+  .rank-3 { background: rgba(205, 127, 50, 0.02); }
+
+  .predictions-list {
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .pred-history-item {
+    background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 18px;
+    display: flex; justify-content: space-between; align-items: center; transition: 0.3s;
+  }
+  .pred-history-item:hover {
+    background: rgba(255, 255, 255, 0.05); border-color: rgba(42, 143, 255, 0.2);
+  }
+  .pred-teams {
+    font-weight: bold; font-size: 1rem; display: flex; gap: 10px; align-items: center;
+  }
+  .pred-teams .vs {
+    color: rgba(255,255,255,0.3); font-size: 0.85rem;
+  }
+  .pred-details {
+    text-align: left; display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+  }
+  .your-bet {
+    font-size: 0.95rem; color: rgba(255,255,255,0.9);
+  }
+  .pred-meta {
+    display: flex; gap: 10px; align-items: center;
+  }
+  .status-tag {
+    font-size: 0.75rem; padding: 3px 10px; border-radius: 6px;
+  }
+  .status-tag.finished { background: rgba(255,255,255,0.1); color: #fff; }
+  .status-tag.pending { background: rgba(255, 193, 7, 0.15); color: #ffc107; }
+  .points-tag {
+    font-size: 0.75rem; padding: 3px 10px; border-radius: 6px; font-weight: bold;
+  }
+  .points-tag.points-earned { background: rgba(40, 167, 69, 0.2); color: #28a745; }
+  .points-tag.points-zero { background: rgba(220, 53, 69, 0.15); color: #dc3545; }
+
+  .loading-text, .no-data {
+    text-align: center; color: rgba(255,255,255,0.4); padding: 30px; font-size: 0.95rem;
+  }
+
+  /* ===== ریسپانسیو موبایل ===== */
+  @media (max-width:820px){
+    .layout{ grid-template-columns:1fr; }
+    #banner.show{ height:150px; }
+    aside { order: 1; margin-top: 20px; }
+  }
+  @media (max-width:480px) {
+    #banner .b-team img{ width:54px; }
+    #banner .b-team span{ font-size:1rem; }
+    .team img{ width:44px; }
+    .scores input{ width:50px; height:50px; font-size:1.3rem; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ۱. نوار مشخصات کاربر لاگین شده و دکمه خروج واقعی جنگو -->
+  {% if user.is_authenticated %}
+    <div class="user-profile-bar">
+      <div class="user-welcome">
+        <span>👋 خوش آمدید، <strong>{{ user.first_name }} {{ user.last_name }}</strong></span>
+        <span class="username-tag">({{ user.username }})</span>
+      </div>
+      <a href="{% url 'logout' %}" class="logout-btn">
+        <span>خروج از حساب</span> 🚪
+      </a>
+    </div>
+  {% endif %}
+
+  <!-- هیرو: سیستم Ambient Glow و فیت کامل -->
+  <section id="hero">
+    <div class="hero-ambient-bg"></div>
+    <div class="hero-content">
+      <img src="{% static 'hero.jpg' %}" alt="پیش‌بینی نتایج جام جهانی" class="hero-img">
+    </div>
+    <div class="overlay"></div>
+    <div class="hero-bottom">
+      <span class="hero-tag">
+        <span class="emoji">⚽</span>
+        <span>ویژه‌ی همکاران ویناک</span>
+      </span>
+      <div class="scroll-hint" onclick="document.getElementById('games').scrollIntoView({ behavior: 'smooth' })">
+        <div class="mouse"></div>
+        <span>برای دیدن بازی‌ها اسکرول کن</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- بخش بازی‌ها و تب‌ها -->
+  <div class="section" id="games">
+    <div class="welcome">
+      <h2>پیش‌بینی کن، امتیاز جمع کن، قهرمان شو! 🏆</h2>
+      <p>دقیق‌ترین پیش‌بین، برنده‌ی جایزه‌ست. روی هر بازی کلیک کن تا شروع کنی.</p>
+    </div>
+
+    <!-- بنر جزئیات بازی انتخاب شده -->
+    <div id="banner">
+      <button class="b-close" onclick="closeBanner()">✕</button>
+      <div class="inner" id="banner-inner"></div>
+    </div>
+
+    <!-- دکمه‌های ناوبری تب‌ها -->
+    <div class="nav">
+      <button id="btn-matches" class="active" onclick="switchTab('matches')">⚽ بازی‌ها</button>
+      <button id="btn-leaderboard" onclick="switchTab('leaderboard')">🏅 جدول امتیازات</button>
+      <button id="btn-predictions" onclick="switchTab('predictions')">📊 پیش‌بینی‌های من</button>
+    </div>
+
+    <main>
+      <!-- تب اول: لیست بازی‌ها و سایدبار امتیازات کوچک -->
+      <div id="content-matches" class="tab-content">
+        <div class="layout">
+          <div class="grid" id="matches">
+            <div class="loading-text">در حال بارگذاری مسابقات...</div>
+          </div>
+          <aside>
+            <h2>🥇 جدول امتیازات</h2>
+            <div id="board">
+              <div class="loading-text">در حال بارگذاری...</div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- تب دوم: جدول امتیازات کامل همکاران -->
+      <div id="content-leaderboard" class="tab-content" style="display: none;">
+        <div class="leaderboard-card">
+          <div class="card-header">
+            <h3>🏆 جدول رده‌بندی همکاران</h3>
+            <span class="subtitle">برترین پیش‌بینی‌کنندگان مسابقات به صورت زنده</span>
+          </div>
+          <div class="table-responsive">
+            <table class="leaderboard-table">
+              <thead>
+                <tr>
+                  <th style="width: 15%;">رتبه</th>
+                  <th style="text-align: right;">نام و نام خانوادگی</th>
+                  <th style="width: 25%;">امتیاز کل</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-body">
+                <tr>
+                  <td colspan="3" class="loading-text">در حال بارگذاری جدول امتیازات...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- تب سوم: تاریخچه پیش‌بینی‌های من -->
+      <div id="content-predictions" class="tab-content" style="display: none;">
+        <div class="predictions-history-card">
+          <div class="card-header">
+            <h3>📝 پیش‌بینی‌های من</h3>
+            <span class="subtitle">لیست بازی‌های پیش‌بینی شده و امتیازات کسب شده شما</span>
+          </div>
+          <div class="predictions-list" id="my-predictions-list">
+            <div class="loading-text">در حال بارگذاری تاریخچه پیش‌بینی‌ها...</div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===== اسکریپت‌های جاوااسکریپت برای کارکرد پویای سایت ===== -->
+  <script>
+    const FLAG = code => `https://flagcdn.com/w160/${code}.png`;
+
+    // ۱. اجرای خودکار لود اطلاعات به محض بالا آمدن صفحه
+    document.addEventListener('DOMContentLoaded', () => {
+      loadMatches();
+      loadLeaderboard();
+    });
+
+    // ۲. جابجایی هوشمند بین تب‌ها
+    function switchTab(tabName) {
+      // مخفی کردن تمام محتواها
+      document.getElementById('content-matches').style.display = 'none';
+      document.getElementById('content-leaderboard').style.display = 'none';
+      document.getElementById('content-predictions').style.display = 'none';
+
+      // غیرفعال کردن استایل فعال تمام دکمه‌ها
+      document.getElementById('btn-matches').classList.remove('active');
+      document.getElementById('btn-leaderboard').classList.remove('active');
+      document.getElementById('btn-predictions').classList.remove('active');
+
+      // فعال کردن دکمه و محتوای تب انتخاب شده
+      if (tabName === 'matches') {
+        document.getElementById('btn-matches').classList.add('active');
+        document.getElementById('content-matches').style.display = 'block';
+        loadMatches();
+      } 
+      else if (tabName === 'leaderboard') {
+        document.getElementById('btn-leaderboard').classList.add('active');
+        document.getElementById('content-leaderboard').style.display = 'block';
+        loadLeaderboard();
+      } 
+      else if (tabName === 'predictions') {
+        document.getElementById('btn-predictions').classList.add('active');
+        document.getElementById('content-predictions').style.display = 'block';
+        loadMyPredictions();
+      }
+    }
+
+    // ۳. دریافت و نمایش لیست مسابقات از بک‌اند
+    function loadMatches() {
+      fetch('/api/matches/')
+        .then(res => res.json())
+        .then(data => {
+          const m = document.getElementById('matches');
+          m.innerHTML = '';
+          
+          if (!data.matches || data.matches.length === 0) {
+            m.innerHTML = '<div style="text-align:center; padding:20px; opacity:0.7;">هنوز هیچ مسابقه‌ای ثبت نشده است.</div>';
+            return;
+          }
+
+          data.matches.forEach((g) => {
+            let action = '';
+            const matchDate = new Date(g.time);
+            const formattedTime = matchDate.toLocaleDateString('fa-IR', { month: 'long', day: 'numeric' }) + 
+                                  '، ساعت ' + 
+                                  matchDate.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+            
+            if (g.status === 'finished') {
+              action = `<div class="badge finished">نتیجه‌ی نهایی: ${g.real_home_score} - ${g.real_away_score} ✅</div>`;
+              if (g.my_home_score !== null) {
+                action += `<div class="badge saved" style="background:rgba(255,215,0,0.15); color:#ffd700;">پیش‌بینی شما: ${g.my_home_score} - ${g.my_away_score} (${g.points_earned} امتیاز)</div>`;
+              }
+            } else if (!g.is_open) {
+              action = `<div class="badge locked">⏰ مهلت پیش‌بینی تمام شده</div>`;
+              if (g.my_home_score !== null) {
+                action += `<div class="badge saved">پیش‌بینی شما: ${g.my_home_score} - ${g.my_away_score}</div>`;
+              }
+            } else {
+              const vH = g.my_home_score !== null ? g.my_home_score : '';
+              const vA = g.my_away_score !== null ? g.my_away_score : '';
+              action = `
+                <div class="scores">
+                  <input type="number" id="pred-h-${g.id}" min="0" value="${vH}" onclick="event.stopPropagation()">
+                  <span class="dash">-</span>
+                  <input type="number" id="pred-a-${g.id}" min="0" value="${vA}" onclick="event.stopPropagation()">
+                </div>
+                <button class="btn" onclick="submitPrediction(event, ${g.id})">${g.my_home_score !== null ? 'ویرایش پیش‌بینی' : 'ثبت پیش‌بینی'}</button>
+                ${g.my_home_score !== null ? '<div class="badge saved">پیش‌بینی شما ثبت شده ✓</div>' : ''}`;
+            }
+
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.onclick = () => openBanner(g, formattedTime);
+            card.innerHTML = `
+              <div class="teams">
+                <div class="team"><img src="${FLAG(g.cH)}" alt="${g.home}"><span class="name">${g.home}</span></div>
+                <span class="vs">VS</span>
+                <div class="team"><img src="${FLAG(g.cA)}" alt="${g.away}"><span class="name">${g.away}</span></div>
+              </div>
+              <div class="meta"><span>📅 ${formattedTime}</span><span>📍 ${g.place}</span></div>
+              ${action}`;
+            m.appendChild(card);
+          });
+        })
+        .catch(err => console.error('خطا در دریافت مسابقات:', err));
+    }
+
+    // ۴. ثبت پیش‌بینی جدید در بک‌اند
+    function submitPrediction(event, matchId) {
+      event.stopPropagation();
+      const homeScore = document.getElementById(`pred-h-${matchId}`).value;
+      const awayScore = document.getElementById(`pred-a-${matchId}`).value;
+
+      if (homeScore === '' || awayScore === '') {
+        alert('لطفاً تعداد گل‌های هر دو تیم را وارد کنید.');
+        return;
+      }
+
+      fetch(`/api/matches/${matchId}/predict/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ home_score: homeScore, away_score: awayScore })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.error) {
+          alert(data.error);
+        } else {
+          alert(data.message);
+          loadMatches(); // رفرش کردن کارت‌ها
+        }
+      });
+    }
+
+    // ۵. دریافت جدول امتیازات (هم برای سایدبار کوچک و هم برای تب کامل)
+    function loadLeaderboard() {
+      fetch('/api/leaderboard/')
+        .then(res => res.json())
+        .then(data => {
+          // الف) پر کردن سایدبار کوچک در تب بازی‌ها
+          const b = document.getElementById('board');
+          if (b) {
+            b.innerHTML = '';
+            data.leaderboard.slice(0, 5).forEach(u => {
+              let medal = u.rank === 1 ? '👑' : u.rank === 2 ? '🥈' : u.rank === 3 ? '🥉' : `${u.rank}`;
+              b.innerHTML += `<div class="rank"><span class="who"><span>${medal}</span>${u.name}</span><span class="pts">${u.points} امتیاز</span></div>`;
+            });
+          }
+
+          // ب) پر کردن جدول بزرگ در تب اختصاصی لیدربورد
+          const tbody = document.getElementById('leaderboard-body');
+          if (tbody) {
+            tbody.innerHTML = '';
+            if (data.leaderboard.length === 0) {
+              tbody.innerHTML = '<tr><td colspan="3" class="no-data">هنوز امتیازی ثبت نشده است.</td></tr>';
+              return;
+            }
+            data.leaderboard.forEach(user => {
+              let rankBadge = user.rank;
+              if (user.rank === 1) rankBadge = '🥇';
+              else if (user.rank === 2) rankBadge = '🥈';
+              else if (user.rank === 3) rankBadge = '🥉';
+
+              const row = `
+                <tr class="rank-${user.rank}">
+                  <td><span class="rank-badge">${rankBadge}</span></td>
+                  <td style="text-align: right; font-weight: bold;">${user.name}</td>
+                  <td><span class="points-badge">${user.points} امتیاز</span></td>
+                </tr>
+              `;
+              tbody.insertAdjacentHTML('beforeend', row);
+            });
+          }
+        });
+    }
+
+    // ۶. دریافت تاریخچه پیش‌بینی‌های کاربر لاگین شده
+    function loadMyPredictions() {
+      const container = document.getElementById('my-predictions-list');
+      container.innerHTML = '<div class="loading-text">در حال بارگذاری...</div>';
+      
+      fetch('/api/matches/')
+        .then(res => res.json())
+        .then(data => {
+          container.innerHTML = '';
+          const myPreds = data.matches.filter(match => match.my_home_score !== null);
+          
+          if (myPreds.length === 0) {
+            container.innerHTML = '<div class="no-data">شما هنوز هیچ مسابقه‌ای را پیش‌بینی نکرده‌اید!</div>';
+            return;
+          }
+
+          myPreds.forEach(match => {
+            let statusBadge = '';
+            let pointsClass = 'points-zero';
+            
+            if (match.status === 'finished') {
+              statusBadge = `<span class="status-tag finished">پایان یافته (${match.real_home_score} - ${match.real_away_score})</span>`;
+              if (match.points_earned > 0) {
+                pointsClass = 'points-earned';
+              }
+            } else {
+              statusBadge = `<span class="status-tag pending">در انتظار برگزاری</span>`;
+            }
+
+            const card = `
+              <div class="pred-history-item">
+                <div class="pred-teams">
+                  <span>${match.home}</span>
+                  <span class="vs">vs</span>
+                  <span>${match.away}</span>
+                </div>
+                <div class="pred-details">
+                  <div class="your-bet">
+                    پیش‌بینی شما: <strong>${match.my_home_score} - ${match.my_away_score}</strong>
+                  </div>
+                  <div class="pred-meta">
+                    ${statusBadge}
+                    <span class="points-tag ${pointsClass}">${match.points_earned} امتیاز</span>
+                  </div>
+                </div>
+              </div>
+            `;
+            container.insertAdjacentHTML('beforeend', card);
+          });
+        })
+        .catch(err => {
+          console.error(err);
+          container.innerHTML = '<div class="error-text">خطا در دریافت اطلاعات پیش‌بینی‌ها.</div>';
+        });
+    }
+
+    // ۷. توابع بنر بازی انتخاب شده
+    function openBanner(g, formattedTime) {
+      const banner = document.getElementById('banner');
+      banner.style.background = `linear-gradient(135deg, #2a8fffcc, #0f2027)`;
+      document.getElementById('banner-inner').innerHTML = `
+        <div class="b-team"><img src="${FLAG(g.cH)}"><span>${g.home}</span></div>
+        <span class="b-vs">VS</span>
+        <div class="b-team"><img src="${FLAG(g.cA)}"><span>${g.away}</span></div>
+        <div class="b-info">📅 ${formattedTime} &nbsp;•&nbsp; 📍 ${g.place}</div>`;
+      banner.classList.add('show');
+      banner.scrollIntoView({ behavior:'smooth', block:'start' });
+    }
+    function closeBanner(){ document.getElementById('banner').classList.remove('show'); }
+  </script>
+</body>
+</html>
